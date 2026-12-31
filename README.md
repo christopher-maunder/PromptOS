@@ -104,7 +104,7 @@ The tests give the real model real requests and check what it actually did. They
 
 Run `apps` before `repos`: once a repository has been added, its programs install without the choice that `apps` checks for.
 
-Last full run, 31 December 2026, on two virtual machines built from this recipe and updated with the final code: all 58 requests passed. `apps` was repeated on the second machine because of the order described above. Results vary between runs, because the model does not always answer the same way. For example, when asked to rename a file to the word "Budget" it has sometimes used "budget".
+Last run, 31 December 2026, on a virtual machine built from this recipe and updated with the final code: 57 of 58 requests passed, in two rounds. The miss: asked to rename a file to the word "Budget", the model used "budget", which it does now and then. Results vary between runs, because the model does not always answer the same way.
 
 ## Licence
 
