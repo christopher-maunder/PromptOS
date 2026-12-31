@@ -1,0 +1,3 @@
+#!/bin/sh
+# The bar always comes back if it stops. Stops with its desktop session.
+while kill -0 "$LABWC_PID"; do waybar -c /etc/xdg/waybar/promptos.jsonc -s /etc/xdg/waybar/promptos.css; sleep 1; done

@@ -1,0 +1,13 @@
+osd.bg.color: #14171c
+osd.border.color: #3a4048
+osd.border.width: 1
+osd.label.text.color: #e8eaed
+osd.window-switcher.style-thumbnail.width.max: 90%
+osd.window-switcher.style-thumbnail.padding: 14
+osd.window-switcher.style-thumbnail.item.width: 340
+osd.window-switcher.style-thumbnail.item.height: 250
+osd.window-switcher.style-thumbnail.item.padding: 8
+osd.window-switcher.style-thumbnail.item.active.border.width: 2
+osd.window-switcher.style-thumbnail.item.active.border.color: #8ab4f8
+osd.window-switcher.style-thumbnail.item.active.bg.color: #26364f
+osd.window-switcher.style-thumbnail.item.icon.size: 40

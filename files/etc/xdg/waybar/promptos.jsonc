@@ -1,0 +1,10 @@
+{
+  "layer": "top", "position": "bottom", "height": 32, "spacing": 0,
+  "modules-left": ["custom/prompt", "wlr/taskbar"],
+  "modules-right": ["clock"],
+  "custom/prompt": { "format": "Prompt", "tooltip-format": "Show or hide the prompt (Super key)",
+    "on-click": "wlrctl keyboard type ' ' modifiers CTRL,ALT" },
+  "wlr/taskbar": { "format": "{icon} {name}", "icon-size": 18, "icon-theme": "Adwaita",
+    "tooltip-format": "{title}", "on-click": "minimize-raise", "on-click-middle": "close" },
+  "clock": { "format": "{:%H:%M}", "tooltip-format": "{:%A, %d %B %Y}" }
+}

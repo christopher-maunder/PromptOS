@@ -1,0 +1,3 @@
+#!/bin/sh
+# The prompt always comes back, even if it is closed or fails. Stops with its desktop session.
+while kill -0 "$LABWC_PID"; do foot --app-id=promptos --title=PromptOS --maximized -o key-bindings.clipboard-paste="Control+v Control+Shift+v XF86Paste" /usr/local/bin/prompt; sleep 1; done

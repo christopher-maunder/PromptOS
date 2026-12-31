@@ -1,0 +1,8 @@
+vmkey*
+*.key
+*.pem
+out/
+*.vhdx
+*.tar
+*.gguf
+__pycache__/

@@ -1,0 +1,49 @@
+#!/usr/bin/python3 -I
+"""rm for commands the AI runs: things in the home folder go to the trash, so a wrong guess can be put back."""
+import os, sys, time, urllib.parse
+
+args, paths, flags, only = sys.argv[1:], [], "", False
+for a in args:
+    if a == "--" and not only:
+        only = True
+    elif a.startswith("-") and len(a) > 1 and not only:
+        flags += {"--recursive": "r", "--force": "f"}.get(a, "" if a.startswith("--") else a[1:])
+    else:
+        paths.append(a)
+home = os.path.realpath(os.path.expanduser("~"))
+trash = home + "/.local/share/Trash"
+bad, real = 0, []
+for p in paths:
+    full = os.path.join(os.path.realpath(os.path.dirname(os.path.abspath(p))), os.path.basename(os.path.abspath(p)))
+    if not os.path.lexists(full):
+        if "f" not in flags:
+            bad = 1
+            print(f"rm: cannot remove '{p}': No such file or directory", file=sys.stderr)
+    elif os.path.isdir(full) and not os.path.islink(full) and not set(flags) & set("rR"):
+        bad = 1
+        print(f"rm: cannot remove '{p}': Is a directory", file=sys.stderr)
+    elif full == home or trash.startswith(full + "/") or full == trash:
+        bad = 1
+        print(f"rm: refusing to remove '{p}': it holds the home folder or the trash", file=sys.stderr)
+    elif not full.startswith(home + "/") or full.startswith(trash + "/"):
+        real.append(full)  # outside home, or emptying the trash on purpose
+    else:
+        os.makedirs(trash + "/files", exist_ok=True)
+        os.makedirs(trash + "/info", exist_ok=True)
+        base, n = os.path.basename(full), 1
+        name = base
+        while os.path.lexists(f"{trash}/files/{name}") or os.path.exists(f"{trash}/info/{name}.trashinfo"):
+            n += 1
+            name = f"{base}.{n}"
+        with open(f"{trash}/info/{name}.trashinfo", "x") as f:
+            f.write(f"[Trash Info]\nPath={urllib.parse.quote(full)}\nDeletionDate={time.strftime('%Y-%m-%dT%H:%M:%S')}\n")
+        try:
+            os.rename(full, f"{trash}/files/{name}")
+            print(f"moved to the trash: {full} (to put it back: mv '{trash}/files/{name}' '{full}')")
+        except OSError as e:
+            os.remove(f"{trash}/info/{name}.trashinfo")
+            bad = 1
+            print(f"rm: cannot remove '{p}': {e.strerror}", file=sys.stderr)
+if real:
+    bad = os.spawnv(os.P_WAIT, "/usr/bin/rm", ["rm"] + (["-" + "".join(sorted(set(flags) & set("rRfdv")))] if set(flags) & set("rRfdv") else []) + ["--"] + real) or bad
+sys.exit(1 if bad else 0)

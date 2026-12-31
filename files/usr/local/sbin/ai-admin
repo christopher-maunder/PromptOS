@@ -1,0 +1,50 @@
+#!/bin/bash
+# The only way the prompt gets administrator rights. Saves a restore point before every change.
+set -uo pipefail
+S=/.snapshots
+last(){ ls $S | grep -E '^[0-9]+$' | sort -n | tail -1; }
+save(){ local n=$(( $(last || echo 0) + 1 )); btrfs -q subvolume snapshot -r / $S/$n && printf '%s\n' "$1" > $S/$n.txt && echo "[restore point $n saved]"; }
+case "${1:-}" in
+ install|remove) act=$1; shift
+  deb=(); flat=()
+  for p in "$@"; do
+   if [[ $p =~ ^[A-Za-z]+(\.[A-Za-z0-9_-]+){2,}$ ]]; then flat+=("$p")
+   elif [[ $p =~ ^[a-z0-9][a-z0-9+.-]*$ ]]; then deb+=("$p")
+   else echo "bad package name: $p"; exit 2; fi
+  done
+  [ $# -gt 0 ] || { echo "nothing to $act"; exit 2; }
+  export DEBIAN_FRONTEND=noninteractive
+  [ ${#deb[@]} -eq 0 ] || [ -n "$(find /var/lib/apt/lists -name '*Packages*' -mtime -1 2>/dev/null | head -1)" ] || apt-get update -qq || exit 1
+  save "$act $*" || exit 1
+  if [ ${#deb[@]} -gt 0 ]; then apt-get "$act" -y -q "${deb[@]}" </dev/null || exit 1; fi
+  if [ ${#flat[@]} -gt 0 ]; then
+   if [ "$act" = install ]; then flatpak install --system -y --noninteractive flathub "${flat[@]}" </dev/null
+   else flatpak uninstall --system -y --noninteractive "${flat[@]}" </dev/null; fi
+  fi ;;
+ add-repo) repo=${2:-}; pkg=${3:-}
+  # Only repositories on Debian's reviewed, signed list (extrepo) can be added, never a free-form address.
+  [[ $repo =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ && $pkg =~ ^[a-z0-9][a-z0-9+.-]*$ ]] || { echo "usage: ai-admin add-repo REPOSITORY PACKAGE"; exit 2; }
+  export DEBIAN_FRONTEND=noninteractive
+  save "add repository $repo and install $pkg" || exit 1
+  command -v extrepo >/dev/null || { apt-get update -qq; apt-get install -y -q extrepo </dev/null; } || exit 1
+  sed -i 's/^# *- \(contrib\|non-free\)$/- \1/' /etc/extrepo/config.yaml
+  undo_repo(){ extrepo disable "$repo"; apt-get update -qq; echo "The repository was switched off again."; exit 1; }
+  extrepo enable "$repo" || exit 1
+  apt-get update -qq || true
+  apt-cache show --no-all-versions -- "$pkg" >/dev/null 2>&1 || { echo "$pkg is not in that repository for this computer."; undo_repo; }
+  apt-get install -y -q "$pkg" </dev/null || undo_repo ;;
+ install-file) f=$(realpath -e -- "${2:-}") && [[ $f == /home/user/*.deb && -f $f ]] || { echo "usage: ai-admin install-file FILE.deb"; exit 2; }
+  export DEBIAN_FRONTEND=noninteractive; t=$(mktemp -d) && chmod 755 "$t" && cp -- "$f" "$t/package.deb" || exit 1
+  save "install $(basename "$f")" || exit 1
+  apt-get install -y -q "$t/package.deb" </dev/null; r=$?; rm -r "$t"; exit $r ;;
+ refresh) apt-get update -qq; r=$?; flatpak update --system --appstream --noninteractive >/dev/null 2>&1; exit $r ;;
+ run) save "$2" || exit 1; cd /home/user; bash -o pipefail -c "$2" </dev/null ;;
+ list) for n in $(ls $S | grep -E '^[0-9]+$' | sort -n); do echo "$n: $(cat $S/$n.txt)"; done ;;
+ undo) n=$(last); [ -n "$n" ] || { echo "Nothing to undo."; exit 1; }
+  t=$(mktemp -d); mount -o subvolid=5 LABEL=promptos "$t" || exit 1
+  mv "$t/@" "$t/@undone-$n-$(date +%s)" && btrfs -q subvolume snapshot "$t/@snapshots/$n" "$t/@" && d=$(cat $S/$n.txt) \
+   && btrfs -q subvolume delete "$S/$n" >/dev/null && rm $S/$n.txt && echo "Undone: $d. Restart to finish."; umount "$t" ;;
+ restart) systemctl reboot ;;
+ shutdown) systemctl poweroff ;;
+ *) echo "usage: ai-admin install|remove|add-repo|install-file|refresh|run|list|undo|restart|shutdown"; exit 2 ;;
+esac

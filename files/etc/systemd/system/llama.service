@@ -1,0 +1,13 @@
+[Unit]
+Description=Local language model
+RequiresMountsFor=/models
+[Service]
+User=llama
+ExecStart=/opt/llama/llama-server -m /models/default.gguf --host 127.0.0.1 --port 8080 -c 32768 -np 2 -t 8 --jinja --no-webui --cache-ram 512 --ctx-checkpoints 8
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+[Install]
+WantedBy=multi-user.target

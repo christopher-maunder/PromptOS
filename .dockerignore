@@ -1,0 +1,6 @@
+.git
+out
+tests
+*.md
+*.ps1
+vmkey
