@@ -65,8 +65,6 @@ async def clip():
     async with app.run_test() as pilot:
         await pilot.pause(); box = app.query_one("#in")
         async def send(t): box.value = t; await pilot.press("enter"); await pilot.pause(0.1)
-        await send("Joshua"); check("game starts in the prompt", app.game is not None and not app.agent.asked)
-        await send("radar"); await pilot.press("escape"); await pilot.pause(); check("Esc leaves the game", app.game is None)
         await send("hello"); check("then the AI answers again", app.agent.asked == ["hello"])
         got = []
         async def pick(): got.append(await app.choose("t", "b", ["one", "two"]))
@@ -112,12 +110,6 @@ def srcs():
     check("repo: nothing for a stranger", s.match_repos(ix, "photoshop") == [])
     check("package: the program, not its parts", s.pick(["foo-data", "foo-desktop", "foo-desktop-beta", "foo-keyring"], "foo", "foo", "Foo") == "foo-desktop")
     check("package: none that fits", s.pick(["bar", "baz"], "foo", "foo", "Foo") is None)
-def game():
-    sys.path.append("/usr/local/lib/promptos/games")
-    import orrery
-    s = orrery.Session(1, greet=True); out = [s.start()] + [s.say(x) for x in ("Sam", "rain", "to win")]
-    check("game: questions before the menu", all("Chess" not in x for x in out[:3]) and "Chess" in out[3])
-    check("game: every one opens", all(s.say(str(i)) and s.game and s.say("menu") and not s.game for i in range(1, 17)))
 def slow():
     import asyncio, sources as s, time
     real, was = s.get, s.LONGEST
@@ -142,4 +134,4 @@ def vol():
     m = pa("load-module", "module-null-sink", "sink_name=testspeaker"); pa("set-default-sink", "testspeaker"); time.sleep(1)
     check("volume: set", "50%" in v("50%")[1]); check("volume: up", "60%" in v("up")[1]); check("volume: down", "50%" in v("down")[1])
     check("volume: mute", "muted" in v("mute")[1] and "muted" not in v("up")[1]); check("volume: top is 100", "100%" in v("250")[1]); check("volume: nonsense", v("loud; id")[0] == 1); pa("unload-module", m)
-rmt(); named(); vol(); hist(); srcs(); slow(); game(); asyncio.run(run()); asyncio.run(clip()); print("failures:", bad)
+rmt(); named(); vol(); hist(); srcs(); slow(); asyncio.run(run()); asyncio.run(clip()); print("failures:", bad)

@@ -90,7 +90,7 @@ The model is never trusted to decide what is safe. The rules are enforced by the
 | `build-iso.ps1`, `iso/` | Makes the USB version, with drivers for real computers |
 | `files/usr/local/lib/promptos/agent.py` | The agent: tools, safety rules, conversation |
 | `files/usr/local/lib/promptos/sources.py` | Finds programs that Debian does not have |
-| `files/usr/local/lib/promptos/ui.py` | The prompt. There is also something hidden in it, for people who like old films about computers |
+| `files/usr/local/lib/promptos/ui.py` | The prompt. |
 | `files/usr/local/sbin/ai-admin` | The only door to administrator rights |
 | `files/etc/xdg/labwc`, `files/etc/xdg/waybar` | Shortcuts, window switcher and bar |
 
