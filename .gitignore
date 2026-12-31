@@ -6,3 +6,4 @@ out/
 *.tar
 *.gguf
 __pycache__/
+*.iso

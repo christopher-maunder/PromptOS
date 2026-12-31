@@ -48,6 +48,16 @@ vmconnect localhost PromptOS
 
 The script downloads the model (2.7 GB, checked by SHA-256), builds the system in Docker, makes the disks and creates the virtual machine. By default the VM's files go in `C:\Hyper-V\PromptOS`, with 10 GB of memory. See the top of [`build.ps1`](build.ps1) for the options.
 
+## Trying it on a real computer
+
+`build-iso.ps1 -Model <path to the model file>` makes `out\PromptOS.iso` (about 3.5 GB). Write it to a USB stick with a tool that copies it exactly (balenaEtcher, or Rufus in DD mode). **That erases the stick.** Then start the computer from it.
+
+- It runs from the stick and does not write to the computer's own drives unless you ask for a command that does. There is no installer.
+- Everything is forgotten when you restart: installed programs, files, history and Wi-Fi passwords. There is no undo.
+- It needs a 64-bit Intel or AMD processor and at least 8 GB of memory. Installed programs use memory too, so 16 GB is better.
+- Join Wi-Fi from the bar. The password goes to the network window, not to the AI.
+- It starts with Secure Boot on or off, and on older BIOS computers. It has been tested in virtual machines only.
+
 ## How it stays safe
 
 The model is never trusted to decide what is safe. The rules are enforced by the code around it:
@@ -77,6 +87,7 @@ The model is never trusted to decide what is safe. The rules are enforced by the
 | `Dockerfile` | The whole system: Debian 13 packages, the model server (llama.cpp) and the window manager (labwc, built from source for its window previews) |
 | `make-disk.sh` | Turns that into a startup disk with btrfs restore points |
 | `build.ps1` | Runs both and creates the virtual machine |
+| `build-iso.ps1`, `iso/` | Makes the USB version, with drivers for real computers |
 | `files/usr/local/lib/promptos/agent.py` | The agent: tools, safety rules, conversation |
 | `files/usr/local/lib/promptos/sources.py` | Finds programs that Debian does not have |
 | `files/usr/local/lib/promptos/ui.py` | The prompt. There is also something hidden in it, for people who like old films about computers |

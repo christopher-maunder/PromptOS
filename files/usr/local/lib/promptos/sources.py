@@ -13,7 +13,7 @@ FILLER = {"the", "a", "an", "app", "application", "program", "software", "deskto
 squash = lambda s: re.sub(r"[^a-z0-9+]", "", s.lower())
 tokens = lambda s: [w for w in re.findall(r"[a-z0-9+]+", s.lower()) if w not in FILLER]
 # What people call a program when neither its repository nor its package says so.
-KNOWN = {"vscode": ("vscode", "code"), "visual studio code": ("vscode", "code"), "code": ("vscode", "code"),
+KNOWN = {"vscode": ("vscode", "code"), "vs code": ("vscode", "code"), "visual studio code": ("vscode", "code"), "code": ("vscode", "code"),
          "chrome": ("google_chrome", "google-chrome-stable"), "google chrome": ("google_chrome", "google-chrome-stable"), "google-chrome": ("google_chrome", "google-chrome-stable"),
          "docker": ("docker-ce", "docker-ce"), "docker engine": ("docker-ce", "docker-ce"), "edge": ("edge", "microsoft-edge-stable"), "microsoft edge": ("edge", "microsoft-edge-stable"),
          "sublime": ("sublime_stable", "sublime-text"), "sublime text": ("sublime_stable", "sublime-text"), "brave": ("brave_release", "brave-browser"),

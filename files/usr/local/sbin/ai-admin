@@ -3,7 +3,9 @@
 set -uo pipefail
 S=/.snapshots
 last(){ ls $S | grep -E '^[0-9]+$' | sort -n | tail -1; }
-save(){ local n=$(( $(last || echo 0) + 1 )); btrfs -q subvolume snapshot -r / $S/$n && printf '%s\n' "$1" > $S/$n.txt && echo "[restore point $n saved]"; }
+# Started from a USB stick there is no disk to save restore points on, and nothing to protect: a restart forgets everything.
+live(){ [ "$(findmnt -no FSTYPE /)" != btrfs ]; }
+save(){ live && { echo "[running from a USB stick: no restore point]"; return 0; }; local n=$(( $(last || echo 0) + 1 )); btrfs -q subvolume snapshot -r / $S/$n && printf '%s\n' "$1" > $S/$n.txt && echo "[restore point $n saved]"; }
 case "${1:-}" in
  install|remove) act=$1; shift
   deb=(); flat=()
@@ -40,7 +42,8 @@ case "${1:-}" in
  refresh) apt-get update -qq; r=$?; flatpak update --system --appstream --noninteractive >/dev/null 2>&1; exit $r ;;
  run) save "$2" || exit 1; cd /home/user; bash -o pipefail -c "$2" </dev/null ;;
  list) for n in $(ls $S | grep -E '^[0-9]+$' | sort -n); do echo "$n: $(cat $S/$n.txt)"; done ;;
- undo) n=$(last); [ -n "$n" ] || { echo "Nothing to undo."; exit 1; }
+ undo) live && { echo "There is no undo when running from a USB stick. Restarting puts everything back."; exit 1; }
+  n=$(last); [ -n "$n" ] || { echo "Nothing to undo."; exit 1; }
   t=$(mktemp -d); mount -o subvolid=5 LABEL=promptos "$t" || exit 1
   mv "$t/@" "$t/@undone-$n-$(date +%s)" && btrfs -q subvolume snapshot "$t/@snapshots/$n" "$t/@" && d=$(cat $S/$n.txt) \
    && btrfs -q subvolume delete "$S/$n" >/dev/null && rm $S/$n.txt && echo "Undone: $d. Restart to finish."; umount "$t" ;;

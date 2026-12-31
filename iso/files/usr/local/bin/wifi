@@ -1,0 +1,3 @@
+#!/bin/sh
+# The network window, opened from the bar. Passwords typed here never reach the AI.
+exec foot --app-id=wifi --title="Wi-Fi and network" nmtui

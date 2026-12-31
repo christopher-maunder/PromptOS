@@ -113,22 +113,11 @@ def srcs():
     check("package: the program, not its parts", s.pick(["foo-data", "foo-desktop", "foo-desktop-beta", "foo-keyring"], "foo", "foo", "Foo") == "foo-desktop")
     check("package: none that fits", s.pick(["bar", "baz"], "foo", "foo", "Foo") is None)
 def game():
-    import coldmorning as c
-    check("game: opens", all(map(c.opens, ("Joshua", "joshua.", "Let's play Global Thermonuclear War"))))
-    check("game: stays hidden", not any(map(c.opens, ("email joshua about lunch", "hello", "write an essay about how the threat of global thermonuclear war shaped the films of the 1980s"))))
-    def play(*moves):
-        g = c.Game(1); out = g.start()
-        for m in moves * 5:
-            if g.over: break
-            out = g.say(m)
-        return g, out
-    check("game: peace", "phone rings first" in play("phone", "wait")[1]); check("game: war", play("launch")[1].count("x" * 24) == 2)
-    check("game: alerts end badly", play("alert")[0].night < 5 and "THE END" in play("alert")[1]); check("game: quit", play("quit")[0].over)
-    import random
-    for i in range(300):
-        g = c.Game(i); g.start(); n = 0
-        while not g.over and n < 400: g.say(random.choice("radar satellite phone wait alert status what".split())); n += 1
-        if not g.over: check("game: always ends", False)
+    sys.path.append("/usr/local/lib/promptos/games")
+    import orrery
+    s = orrery.Session(1, greet=True); out = [s.start()] + [s.say(x) for x in ("Sam", "rain", "to win")]
+    check("game: questions before the menu", all("Chess" not in x for x in out[:3]) and "Chess" in out[3])
+    check("game: every one opens", all(s.say(str(i)) and s.game and s.say("menu") and not s.game for i in range(1, 17)))
 def slow():
     import asyncio, sources as s, time
     real, was = s.get, s.LONGEST

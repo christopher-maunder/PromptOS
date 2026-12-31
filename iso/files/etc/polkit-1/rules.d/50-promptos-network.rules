@@ -1,0 +1,4 @@
+// The person at the screen may join networks without an administrator password, which this system does not have.
+polkit.addRule(function(action, subject) {
+  if (action.id.indexOf("org.freedesktop.NetworkManager.") == 0 && subject.user == "user" && subject.local && subject.active) return polkit.Result.YES;
+});

@@ -9,7 +9,9 @@ from textual.widgets import Button, Input, Markdown, Static
 from textual.widgets.input import Selection
 from textual import _xterm_parser as xterm
 from agent import Agent
-import coldmorning
+import os, sys
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "games"))
+import orrery  # the hidden games; the same files as the Orrery project
 
 # Past the window's edge the terminal reports negative mouse positions. Textual does not expect them and
 # would read each one as Escape plus typed text, stopping the current task and filling the prompt with junk.
@@ -199,23 +201,23 @@ class Prompt(App):
         if not text:
             return
         e.input.value = ""
-        if self.game or coldmorning.opens(text):
+        if self.game or text.lower().strip(" .!") == "joshua":
             return self.play(text)
         self.query_one("#queue").mount(Queued(text))
         self.call_after_refresh(self.next)
 
     def play(self, text):
-        """The hidden game: it answers here by itself, without the model."""
+        """The hidden games: they answer here by themselves, without the model."""
         self.put(Static(Text("> " + text), classes="you"))
         if self.game:
             out = self.game.say(text)
         else:
-            self.game = coldmorning.Game()
+            self.game = orrery.Session(greet=True)
             out = self.game.start()
         self.put(Static(Text(out, "#e0af68"), classes="game"))
         if self.game.over:
             self.game = None
-        self.query_one("#in").placeholder = "Your move, officer (Esc to leave)" if self.game else PLACEHOLDER
+        self.query_one("#in").placeholder = "Type here (Esc to leave)" if self.game else PLACEHOLDER
 
     async def next(self):
         """Start the oldest waiting request, if nothing else is running."""

@@ -11,3 +11,17 @@ osd.window-switcher.style-thumbnail.item.active.border.width: 2
 osd.window-switcher.style-thumbnail.item.active.border.color: #8ab4f8
 osd.window-switcher.style-thumbnail.item.active.bg.color: #26364f
 osd.window-switcher.style-thumbnail.item.icon.size: 40
+border.width: 1
+window.titlebar.padding.height: 6
+window.active.border.color: #3a4048
+window.inactive.border.color: #2b3038
+window.active.title.bg.color: #1d2127
+window.inactive.title.bg.color: #17191d
+window.active.label.text.color: #e8eaed
+window.inactive.label.text.color: #80868b
+window.active.button.unpressed.image.color: #c4c8cd
+window.inactive.button.unpressed.image.color: #6b7177
+menu.items.bg.color: #1d2127
+menu.items.text.color: #e8eaed
+menu.items.active.bg.color: #26364f
+menu.items.active.text.color: #ffffff

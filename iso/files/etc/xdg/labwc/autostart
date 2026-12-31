@@ -1,0 +1,4 @@
+# Very sharp screens: make everything bigger.
+wlr-randr 2>/dev/null | awk '/^[^ ]/{o=$1} /current/{split($1,a,"x"); if (a[1]>=3400) print o,2; else if (a[1]>=2400) print o,1.5}' | while read -r o s; do wlr-randr --output "$o" --scale "$s"; done
+/usr/local/bin/prompt-loop &
+/usr/local/bin/bar-loop &
